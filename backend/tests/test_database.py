@@ -15,3 +15,17 @@ def test_database_connection():
             assert result.scalar_one() == "event_booking_test"
     finally:
         engine.dispose()
+        
+def test_database_session():
+    from app.database import create_session_factory
+
+    engine = create_db_engine(testing=True)
+
+    try:
+        session_factory = create_session_factory(engine)
+
+        with session_factory() as session:
+            result = session.execute(text("SELECT 1"))
+            assert result.scalar_one() == 1
+    finally:
+        engine.dispose()
