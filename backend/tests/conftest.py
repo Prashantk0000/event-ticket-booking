@@ -1,8 +1,12 @@
 from fastapi.testclient import TestClient
 
+from app.models.user import User, UserRole
+from app.security import hash_password
+from app.token import create_access_token
 from app.main import app
 from app.database import get_db
 import pytest
+
 
 from app.database import (
     Base,
@@ -47,3 +51,50 @@ def client(db_session):
             yield test_client
     finally:
         app.dependency_overrides.pop(get_db, None)
+        
+@pytest.fixture
+def normal_user(db_session):
+    user = User(
+        name="Test User",
+        email="user@example.com",
+        password_hash=hash_password("Test@12345"),
+        role=UserRole.USER,
+    )
+
+    db_session.add(user)
+    db_session.flush()
+
+    return user
+
+
+@pytest.fixture
+def admin_user(db_session):
+    user = User(
+        name="Test Admin",
+        email="admin@example.com",
+        password_hash=hash_password("Test@12345"),
+        role=UserRole.ADMIN,
+    )
+
+    db_session.add(user)
+    db_session.flush()
+
+    return user
+
+
+@pytest.fixture
+def admin_headers(admin_user):
+    token = create_access_token(admin_user.id)
+
+    return {
+        "Authorization": f"Bearer {token}"
+    }
+
+
+@pytest.fixture
+def user_headers(normal_user):
+    token = create_access_token(normal_user.id)
+
+    return {
+        "Authorization": f"Bearer {token}"
+    }    
