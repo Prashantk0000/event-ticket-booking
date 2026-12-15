@@ -13,7 +13,7 @@ from pydantic import (
 )
 
 
-class EventCreate(BaseModel):
+class EventBase(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         str_strip_whitespace=True,
@@ -48,12 +48,6 @@ class EventCreate(BaseModel):
         allow_inf_nan=False,
     )
 
-    available_seats: int = Field(
-        ge=0,
-        le=2147483647,
-        strict=True,
-    )
-
     @field_validator("event_code", mode="before")
     @classmethod
     def normalize_event_code(cls, value):
@@ -61,6 +55,18 @@ class EventCreate(BaseModel):
             return value.strip().upper()
 
         return value
+
+
+class EventCreate(EventBase):
+    available_seats: int = Field(
+        ge=0,
+        le=2147483647,
+        strict=True,
+    )
+
+
+class EventUpdate(EventBase):
+    pass
 
 
 class EventResponse(BaseModel):

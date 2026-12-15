@@ -3,12 +3,19 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
-from app.schemas.event import EventCreate, EventSearch
+from app.schemas.event import (
+    EventCreate,
+    EventUpdate,
+    EventSearch,
+)
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
+from sqlalchemy.exc import IntegrityError
 
 
 class EventCodeAlreadyExists(Exception):
+    pass
+class EventNotFound(Exception):
     pass
 
 
@@ -121,3 +128,45 @@ def search_events(
     )
 
     return list(db.scalars(statement).all())
+
+def update_event(
+    db: Session,
+    event_id: int,
+    data: EventUpdate,
+) -> Event:
+
+    event = db.get(Event, event_id)
+
+    if event is None:
+        raise EventNotFound()
+
+    values = data.model_dump()
+
+    duplicate = db.scalar(
+        select(Event).where(
+            func.lower(Event.event_code)
+            == values["event_code"].lower(),
+            Event.id != event_id,
+        )
+    )
+
+    if duplicate is not None:
+        raise EventCodeAlreadyExists()
+
+    for field, value in values.items():
+        setattr(event, field, value)
+
+    try:
+        db.commit()
+
+    except IntegrityError as exc:
+        db.rollback()
+
+        if getattr(exc.orig, "sqlstate", None) == "23505":
+            raise EventCodeAlreadyExists() from exc
+
+        raise
+
+    db.refresh(event)
+
+    return event
