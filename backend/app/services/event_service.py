@@ -1,3 +1,4 @@
+from sqlalchemy import select, func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -33,3 +34,15 @@ def create_event(
     db.refresh(event)
 
     return event
+
+def get_upcoming_events(db: Session) -> list[Event]:
+    statement = (
+        select(Event)
+        .where(Event.event_date > func.now())
+        .order_by(
+            Event.event_date.asc(),
+            Event.id.asc(),
+        )
+    )
+
+    return list(db.scalars(statement).all())

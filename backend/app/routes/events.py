@@ -7,12 +7,16 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_admin
+from app.dependencies import (
+    get_current_user,
+    require_admin,
+)
 from app.models.user import User
 from app.schemas.event import EventCreate, EventResponse
 from app.services.event_service import (
     EventCodeAlreadyExists,
     create_event,
+    get_upcoming_events,
 )
 
 
@@ -40,3 +44,14 @@ def add_event(
             status_code=status.HTTP_409_CONFLICT,
             detail="Event code already exists",
         ) from None
+
+
+@router.get(
+    "",
+    response_model=list[EventResponse],
+)
+def list_events(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_upcoming_events(db)
