@@ -1,3 +1,5 @@
+from typing import Annotated
+from fastapi import Query
 from fastapi import (
     APIRouter,
     Depends,
@@ -12,11 +14,16 @@ from app.dependencies import (
     require_admin,
 )
 from app.models.user import User
-from app.schemas.event import EventCreate, EventResponse
+from app.schemas.event import (
+    EventCreate,
+    EventResponse,
+    EventSearch,
+)
 from app.services.event_service import (
     EventCodeAlreadyExists,
     create_event,
     get_upcoming_events,
+    search_events,
 )
 
 
@@ -55,3 +62,15 @@ def list_events(
     current_user: User = Depends(get_current_user),
 ):
     return get_upcoming_events(db)
+
+
+@router.get(
+    "/search",
+    response_model=list[EventResponse],
+)
+def search_available_events(
+    filters: Annotated[EventSearch, Query()],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return search_events(db, filters)
