@@ -93,8 +93,8 @@ Add final desktop and mobile screenshots to a `screenshots/` directory before pu
 
 - The React frontend uses a GitHub Actions workflow to publish `frontend/dist` to GitHub Pages.
 - The backend includes `render.yaml` for deployment as a Render Python web service.
-- Before enabling the production backend, create a Render PostgreSQL database and set `DATABASE_URL` plus `JWT_SECRET_KEY` in the Render service environment.
-- Set the GitHub Pages frontend's `VITE_API_URL` to the public Render API URL, then rerun the Pages workflow.
+- The Blueprint provisions free Render web and PostgreSQL instances. The free PostgreSQL database expires after 30 days; see [Render's free instance limits](https://render.com/docs/free).
+- Set the GitHub repository Actions variable `VITE_API_URL` to the deployed Render API URL, then rerun the Pages workflow.
 
 ## My AI Usage
 

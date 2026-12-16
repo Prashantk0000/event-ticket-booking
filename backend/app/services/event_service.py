@@ -19,6 +19,24 @@ class EventNotFound(Exception):
     pass
 
 
+def delete_event(db: Session, event_id: int) -> None:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise EventNotFound()
+    db.delete(event)
+    db.commit()
+
+
+def add_event_seats(db: Session, event_id: int, seats: int) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise EventNotFound()
+    event.available_seats += seats
+    db.commit()
+    db.refresh(event)
+    return event
+
+
 def create_event(
     db: Session,
     data: EventCreate,
